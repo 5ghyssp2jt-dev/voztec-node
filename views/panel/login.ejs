@@ -1,0 +1,26 @@
+<%- include('../partials/cabecera') %>
+
+<section class="contenedor seccion seccion-login">
+    <div class="panel-formulario panel-login">
+        <div class="panel-encabezado">
+            <span class="etiqueta">Personal autorizado</span>
+            <h1>Acceso del personal</h1>
+            <p>Áreas responsables, Coordinación del SGC y Dirección.</p>
+        </div>
+        <form method="POST" action="/panel/login">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="campo">
+                <label for="usuario">Usuario</label>
+                <input id="usuario" name="usuario" value="<%= usuarioEscrito %>" maxlength="50" autocomplete="username" required autofocus>
+            </div>
+            <div class="campo">
+                <label for="contrasena">Contraseña</label>
+                <input id="contrasena" name="contrasena" type="password" maxlength="200" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="boton boton-primario boton-ancho">Iniciar sesión</button>
+        </form>
+        <p class="ayuda centrado">La sesión se cierra sola tras 30 minutos sin uso.</p>
+    </div>
+</section>
+
+<%- include('../partials/pie') %>

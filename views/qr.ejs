@@ -1,0 +1,16 @@
+<%- include('partials/cabecera') %>
+
+<section class="contenedor seccion seccion-estrecha">
+    <div class="cartel-qr">
+        <img class="cartel-logo" src="/img/logo-tec-matehuala.png" alt="Logotipo del Instituto Tecnológico de Matehuala" width="459" height="435">
+        <p class="cartel-marca">Voz<strong>Tec</strong></p>
+        <h1>¿Tienes una queja o sugerencia?</h1>
+        <p class="cartel-sub">Escanea con tu celular. Puede ser anónima y recibes un folio para dar seguimiento.</p>
+        <div class="qr"><%- svg %></div>
+        <p class="cartel-url"><%= url %></p>
+        <p class="cartel-pie">Instituto Tecnológico de Matehuala · Sistema de Gestión de la Calidad</p>
+    </div>
+    <p class="ayuda centrado no-imprimir">Para imprimir este cartel usa Ctrl + P. El QR apunta a la dirección configurada en URL_PUBLICA del archivo .env.</p>
+</section>
+
+<%- include('partials/pie') %>

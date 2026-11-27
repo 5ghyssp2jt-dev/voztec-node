@@ -1,0 +1,77 @@
+<%- include('../partials/cabecera') %>
+<%
+  const g = datos.general;
+  const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+  const maxTema = Math.max(1, ...datos.porTema.map((t) => t.total));
+  const num = (v, sufijo = '') => (v === null || v === undefined ? '—' : `${v}${sufijo}`);
+%>
+<section class="contenedor seccion">
+    <div class="titulo-panel">
+        <div>
+            <span class="etiqueta">Revisión por la dirección</span>
+            <h1>Indicadores del periodo</h1>
+        </div>
+        <div class="acciones">
+            <a class="boton boton-claro" href="/panel/reporte?desde=<%= desde %>&hasta=<%= hasta %>">Reporte para imprimir / PDF</a>
+            <a class="boton boton-primario" href="/panel/reporte.csv?desde=<%= desde %>&hasta=<%= hasta %>">Descargar CSV</a>
+        </div>
+    </div>
+
+    <form class="filtros filtros-periodo" method="GET" action="/panel/indicadores">
+        <div class="campo"><label for="desde">Desde</label><input id="desde" name="desde" type="date" value="<%= desde %>" required></div>
+        <div class="campo"><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" value="<%= hasta %>" required></div>
+        <div class="filtros-acciones"><button type="submit" class="boton boton-primario">Aplicar periodo</button></div>
+    </form>
+
+    <div class="indicadores">
+        <div class="indicador"><span class="indicador-numero"><%= g.total %></span><span class="indicador-texto">Solicitudes (<%= g.quejas %> quejas · <%= g.sugerencias %> sugerencias)</span></div>
+        <div class="indicador indicador-verde"><span class="indicador-numero"><%= pct(g.en_plazo, g.atendidas) %> %</span><span class="indicador-texto">Atendidas en plazo (<%= g.en_plazo %> de <%= g.atendidas %>)</span></div>
+        <div class="indicador indicador-azul"><span class="indicador-numero"><%= num(g.dias_respuesta) %></span><span class="indicador-texto">Días promedio de respuesta</span></div>
+        <div class="indicador indicador-rojo"><span class="indicador-numero"><%= g.vencidas %></span><span class="indicador-texto">Vencidas (respondidas tarde o sin respuesta)</span></div>
+        <div class="indicador indicador-amarillo"><span class="indicador-numero"><%= num(g.satisfaccion) %></span><span class="indicador-texto">Satisfacción promedio de 5 (<%= g.calificadas %> calificaciones)</span></div>
+        <div class="indicador"><span class="indicador-numero"><%= g.abiertas %></span><span class="indicador-texto">Abiertas (<%= g.sin_turnar %> sin turnar · <%= g.urgentes %> casos delicados)</span></div>
+    </div>
+
+    <div class="rejilla-2">
+        <article class="bloque">
+            <h2>Solicitudes por tema</h2>
+            <% if (datos.porTema.length) { %>
+            <ul class="barras">
+                <% datos.porTema.forEach((t) => { %>
+                <li>
+                    <span class="barra-nombre"><%= t.nombre %></span>
+                    <progress max="<%= maxTema %>" value="<%= t.total %>"><%= t.total %></progress>
+                    <span class="barra-valor"><%= t.total %> <small>(<%= t.quejas %> quejas)</small></span>
+                </li>
+                <% }) %>
+            </ul>
+            <% } else { %><p class="vacio">Sin solicitudes en este periodo.</p><% } %>
+        </article>
+
+        <article class="bloque">
+            <h2>Desempeño por área</h2>
+            <% if (datos.porArea.length) { %>
+            <div class="tabla-contenedor tabla-plana">
+                <table class="tabla">
+                    <thead><tr><th>Área</th><th>Recibidas</th><th>Atendidas</th><th>Vencidas</th><th>Días prom.</th><th>Satisf.</th></tr></thead>
+                    <tbody>
+                    <% datos.porArea.forEach((a) => { %>
+                        <tr>
+                            <td data-titulo="Área"><%= a.nombre %></td>
+                            <td data-titulo="Recibidas"><%= a.total %></td>
+                            <td data-titulo="Atendidas"><%= a.atendidas %></td>
+                            <td data-titulo="Vencidas" class="<%= a.vencidas ? 'texto-rojo' : '' %>"><%= a.vencidas %></td>
+                            <td data-titulo="Días prom."><%= num(a.dias_respuesta) %></td>
+                            <td data-titulo="Satisf."><%= num(a.satisfaccion) %></td>
+                        </tr>
+                    <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %><p class="vacio">Sin solicitudes en este periodo.</p><% } %>
+        </article>
+    </div>
+    <p class="ayuda">Los casos delicados solo se cuentan en el total; no se muestran por tema ni por área. Los días de respuesta son naturales, desde el registro hasta la respuesta.</p>
+</section>
+
+<%- include('../partials/pie') %>

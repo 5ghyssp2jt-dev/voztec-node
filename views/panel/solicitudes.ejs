@@ -1,0 +1,70 @@
+<%- include('../partials/cabecera') %>
+
+<section class="contenedor seccion">
+    <div class="titulo-panel">
+        <div>
+            <span class="etiqueta"><%= usuario.rol === 'area' ? usuario.area : ROLES[usuario.rol] %></span>
+            <h1>Solicitudes</h1>
+        </div>
+        <p class="contador"><%= total %> resultado<%= total === 1 ? '' : 's' %></p>
+    </div>
+
+    <form class="filtros" method="GET" action="/panel/solicitudes">
+        <div class="campo">
+            <label for="f-folio">Folio</label>
+            <input id="f-folio" name="folio" value="<%= filtros.folio %>" placeholder="VT-2026-00001" maxlength="20">
+        </div>
+        <div class="campo">
+            <label for="f-tipo">Tipo</label>
+            <select id="f-tipo" name="tipo">
+                <option value="">Todos</option>
+                <% ['Queja', 'Sugerencia'].forEach((t) => { %><option <%= filtros.tipo === t ? 'selected' : '' %>><%= t %></option><% }) %>
+            </select>
+        </div>
+        <div class="campo">
+            <label for="f-tema">Tema</label>
+            <select id="f-tema" name="tema">
+                <option value="">Todos</option>
+                <% temas.forEach((t) => { %><option value="<%= t.id %>" <%= filtros.temaId === t.id ? 'selected' : '' %>><%= t.nombre %></option><% }) %>
+            </select>
+        </div>
+        <% if (usuario.rol === 'coordinacion') { %>
+        <div class="campo">
+            <label for="f-area">Área</label>
+            <select id="f-area" name="area">
+                <option value="">Todas</option>
+                <% areas.filter((a) => !a.es_autoridad).forEach((a) => { %><option value="<%= a.id %>" <%= filtros.areaId === a.id ? 'selected' : '' %>><%= a.nombre %></option><% }) %>
+            </select>
+        </div>
+        <% } %>
+        <div class="campo">
+            <label for="f-estado">Estado</label>
+            <select id="f-estado" name="estado">
+                <option value="">Todos</option>
+                <% estados.forEach((e) => { %><option <%= filtros.estado === e ? 'selected' : '' %>><%= e %></option><% }) %>
+            </select>
+        </div>
+        <label class="casilla">
+            <input type="checkbox" name="vencidas" value="1" <%= filtros.vencidas ? 'checked' : '' %>> Solo vencidas
+        </label>
+        <div class="filtros-acciones">
+            <button type="submit" class="boton boton-primario">Filtrar</button>
+            <a href="/panel/solicitudes" class="boton boton-claro">Limpiar</a>
+        </div>
+    </form>
+
+    <% if (filas.length) { %>
+        <%- include('_tabla', { filas, mostrarArea: usuario.rol === 'coordinacion' }) %>
+        <% if (paginas > 1) { %>
+        <nav class="paginacion" aria-label="Páginas">
+            <% if (pagina > 1) { %><a href="?<%= consulta %>&pagina=<%= pagina - 1 %>">← Anterior</a><% } %>
+            <span>Página <%= pagina %> de <%= paginas %></span>
+            <% if (pagina < paginas) { %><a href="?<%= consulta %>&pagina=<%= pagina + 1 %>">Siguiente →</a><% } %>
+        </nav>
+        <% } %>
+    <% } else { %>
+        <p class="vacio">No hay solicitudes con esos criterios.</p>
+    <% } %>
+</section>
+
+<%- include('../partials/pie') %>

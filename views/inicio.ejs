@@ -1,0 +1,60 @@
+<%- include('partials/cabecera') %>
+
+<section class="portada">
+    <div class="contenedor portada-interior">
+        <div class="portada-texto">
+            <span class="etiqueta">Sistema de Gestión de la Calidad</span>
+            <h1>Tecnología que escucha, <span>soluciones que mejoran</span></h1>
+            <p>
+                Deja tu queja o sugerencia en menos de dos minutos, aunque sea anónima.
+                Recibes un folio al instante, tu solicitud llega directo al área responsable
+                y con tu folio consultas su avance y la respuesta.
+            </p>
+        </div>
+        <div class="portada-logo">
+            <img src="/img/logo-tec-matehuala.png" alt="Logotipo del Instituto Tecnológico de Matehuala" width="459" height="435">
+        </div>
+    </div>
+</section>
+
+<section class="contenedor seccion">
+    <h2 class="titulo-seccion">¿Qué deseas realizar?</h2>
+    <div class="tarjetas">
+        <article class="tarjeta tarjeta-queja">
+            <span class="tarjeta-icono" aria-hidden="true">!</span>
+            <h3>Registrar una queja</h3>
+            <p>Reporta una situación, problema o inconformidad que necesite atención.</p>
+            <a href="/registro/Queja<%= sufijo %>" class="boton boton-primario">Presentar queja</a>
+        </article>
+        <article class="tarjeta tarjeta-sugerencia">
+            <span class="tarjeta-icono" aria-hidden="true">+</span>
+            <h3>Enviar una sugerencia</h3>
+            <p>Comparte ideas para mejorar los servicios y procesos del Instituto.</p>
+            <a href="/registro/Sugerencia<%= sufijo %>" class="boton boton-primario">Enviar sugerencia</a>
+        </article>
+        <article class="tarjeta tarjeta-seguimiento">
+            <span class="tarjeta-icono" aria-hidden="true">#</span>
+            <h3>Consultar seguimiento</h3>
+            <p>Escribe tu folio para ver el estado, la respuesta y calificar la atención.</p>
+            <form class="form-folio" method="GET" action="/seguimiento">
+                <label class="oculto" for="folio-inicio">Folio</label>
+                <input id="folio-inicio" name="folio" placeholder="VT-2026-00001" maxlength="13" autocomplete="off" required>
+                <button type="submit" class="boton boton-secundario">Consultar</button>
+            </form>
+        </article>
+    </div>
+</section>
+
+<section class="franja">
+    <div class="contenedor">
+        <h2 class="titulo-seccion">¿Qué pasa con tu solicitud?</h2>
+        <ol class="pasos">
+            <li><span class="paso-numero">1</span><h3>La registras</h3><p>Desde el QR o esta página. Tus datos son opcionales.</p></li>
+            <li><span class="paso-numero">2</span><h3>Se turna sola</h3><p>El sistema la envía al área responsable con un plazo de respuesta.</p></li>
+            <li><span class="paso-numero">3</span><h3>Se vigila el plazo</h3><p>Si el área no contesta a tiempo, se avisa a la Coordinación del SGC.</p></li>
+            <li><span class="paso-numero">4</span><h3>Recibes respuesta</h3><p>La consultas con tu folio y calificas la atención de 1 a 5.</p></li>
+        </ol>
+    </div>
+</section>
+
+<%- include('partials/pie') %>

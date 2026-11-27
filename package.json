@@ -1,0 +1,31 @@
+{
+  "name": "voztec",
+  "version": "2.0.0",
+  "description": "VozTec - Sistema de quejas y sugerencias del SGC del Instituto Tecnológico de Matehuala",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "init-db": "node scripts/init-db.js",
+    "crear-usuario": "node scripts/crear-usuario.js",
+    "tareas": "node scripts/tareas.js",
+    "test": "node --test --test-concurrency=1 pruebas/*.test.js",
+    "test:unitarias": "node --test pruebas/unitarias.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.1",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.16.0",
+    "qrcode": "^1.5.4"
+  }
+}

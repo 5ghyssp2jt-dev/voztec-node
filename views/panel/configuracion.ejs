@@ -1,0 +1,66 @@
+<%- include('../partials/cabecera') %>
+
+<section class="contenedor seccion">
+    <div class="titulo-panel">
+        <div>
+            <span class="etiqueta">Coordinación del SGC</span>
+            <h1>Configuración</h1>
+        </div>
+    </div>
+    <p class="intro">Plazos, correos y palabras clave se cambian aquí, sin modificar el código. Los cambios aplican a las solicitudes nuevas o turnadas desde ahora.</p>
+
+    <article class="bloque">
+        <h2>Ajustes generales</h2>
+        <form method="POST" action="/panel/configuracion/general" class="form-config">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="correo_coordinacion">Correo de la Coordinación (recibe los escalamientos)</label>
+                    <input id="correo_coordinacion" name="correo_coordinacion" type="email" maxlength="120" value="<%= cfg.correoCoordinacion %>" required>
+                </div>
+                <div class="campo">
+                    <label for="dias_recordatorio">Días hábiles antes del vencimiento para recordar</label>
+                    <input id="dias_recordatorio" name="dias_recordatorio" type="number" min="0" max="5" value="<%= cfg.diasRecordatorio %>" required>
+                </div>
+            </div>
+            <div class="campo">
+                <label for="palabras_urgentes">Palabras que marcan un caso como urgente (separadas por coma)</label>
+                <textarea id="palabras_urgentes" name="palabras_urgentes" rows="2" maxlength="2000"><%= cfg.palabrasUrgentes.join(', ') %></textarea>
+            </div>
+            <button type="submit" class="boton boton-primario">Guardar ajustes</button>
+        </form>
+    </article>
+
+    <h2 class="subtitulo">Áreas responsables</h2>
+    <div class="areas-config">
+        <% areas.forEach((a) => { %>
+        <article class="bloque <%= a.es_autoridad ? 'bloque-autoridad' : '' %>">
+            <h3><%= a.nombre %><% if (a.es_autoridad) { %> <span class="marca-urgente">Casos delicados</span><% } %></h3>
+            <form method="POST" action="/panel/configuracion/areas/<%= a.id %>" class="form-config">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="fila-campos fila-campos-3">
+                    <div class="campo">
+                        <label for="correo-<%= a.id %>">Correo</label>
+                        <input id="correo-<%= a.id %>" name="correo" type="email" maxlength="120" value="<%= a.correo %>" required>
+                    </div>
+                    <div class="campo">
+                        <label for="plazo-<%= a.id %>">Plazo (días hábiles)</label>
+                        <input id="plazo-<%= a.id %>" name="plazo" type="number" min="1" max="30" value="<%= a.plazo_dias %>" required>
+                    </div>
+                </div>
+                <% if (!a.es_autoridad) { %>
+                <div class="campo">
+                    <label for="palabras-<%= a.id %>">Palabras clave (sin acentos, separadas por coma)</label>
+                    <textarea id="palabras-<%= a.id %>" name="palabras" rows="2"><%= a.palabras_clave.join(', ') %></textarea>
+                </div>
+                <% } else { %>
+                <input type="hidden" name="palabras" value="">
+                <% } %>
+                <button type="submit" class="boton boton-claro">Guardar área</button>
+            </form>
+        </article>
+        <% }) %>
+    </div>
+</section>
+
+<%- include('../partials/pie') %>

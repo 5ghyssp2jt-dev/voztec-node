@@ -1,0 +1,7 @@
+# Dependencias y configuración secreta (NUNCA subir)
+node_modules/
+.env
+
+# Archivos generados
+logs/
+uploads/

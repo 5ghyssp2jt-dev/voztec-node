@@ -1,0 +1,29 @@
+<%- include('partials/cabecera') %>
+
+<section class="contenedor seccion seccion-estrecha">
+    <div class="panel-confirmacion">
+        <span class="sello-exito" aria-hidden="true">✓</span>
+        <h1>¡Tu <%= registro.tipo.toLowerCase() %> fue registrada!</h1>
+        <p>Guarda tu folio: con él consultas el avance y la respuesta.</p>
+
+        <div class="folio-caja">
+            <span class="folio-etiqueta">Tu folio es</span>
+            <span class="folio-numero" title="Haz clic para seleccionarlo y copiarlo"><%= registro.folio %></span>
+            <span class="folio-ayuda">Haz clic sobre el folio para seleccionarlo y cópialo (Ctrl + C), o tómale foto.</span>
+        </div>
+
+        <dl class="datos-resumen">
+            <div><dt>Tipo</dt><dd><%= registro.tipo %></dd></div>
+            <div><dt>Tema</dt><dd><%= registro.tema %></dd></div>
+            <div><dt>Turnada a</dt><dd><%= registro.area %></dd></div>
+            <div><dt>Respuesta a más tardar</dt><dd><%= registro.fechaLimite ? dia(registro.fechaLimite) : 'Se define al turnarla' %></dd></div>
+        </dl>
+
+        <div class="acciones acciones-centro">
+            <a href="/seguimiento?folio=<%= encodeURIComponent(registro.folio) %>" class="boton boton-primario">Ver seguimiento</a>
+            <a href="/" class="boton boton-claro">Volver al inicio</a>
+        </div>
+    </div>
+</section>
+
+<%- include('partials/pie') %>

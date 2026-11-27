@@ -1,0 +1,40 @@
+<%# Tabla reutilizable. Recibe: filas, hoy, diasRecordatorio, mostrarArea %>
+<div class="tabla-contenedor">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th scope="col">Plazo</th>
+                <th scope="col">Folio</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Tema</th>
+                <% if (mostrarArea) { %><th scope="col">Área</th><% } %>
+                <th scope="col">Descripción</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="oculto">Acción</span></th>
+            </tr>
+        </thead>
+        <tbody>
+        <% filas.forEach((f) => {
+            const color = semaforo(f.fecha_limite, f.estado, hoy, diasRecordatorio);
+            const textoColor = { verde: 'A tiempo', amarillo: 'Vence pronto', rojo: 'Vencida', ninguno: '' }[color];
+            const clase = { 'Sin turnar': 'pendiente', 'Turnada': 'pendiente', 'En proceso': 'proceso', 'Atendida': 'atendida' }[f.estado];
+        %>
+            <tr>
+                <td data-titulo="Plazo">
+                    <% if (color !== 'ninguno') { %>
+                    <span class="semaforo semaforo-<%= color %>"><%= textoColor %></span>
+                    <span class="fecha-limite"><%= dia(f.fecha_limite) %></span>
+                    <% } else { %>—<% } %>
+                </td>
+                <td data-titulo="Folio" class="celda-folio"><%= f.folio %><% if (f.urgente) { %> <span class="marca-urgente">Urgente</span><% } %></td>
+                <td data-titulo="Tipo"><span class="tipo tipo-<%= f.tipo.toLowerCase() %>"><%= f.tipo %></span></td>
+                <td data-titulo="Tema"><%= f.tema %></td>
+                <% if (mostrarArea) { %><td data-titulo="Área"><%= f.area || 'Sin turnar' %></td><% } %>
+                <td data-titulo="Descripción" class="celda-descripcion"><%= f.resumen %><%= f.recortada ? '…' : '' %></td>
+                <td data-titulo="Estado"><span class="estado estado-<%= clase %>"><%= f.estado %></span></td>
+                <td><a class="boton boton-chico" href="/panel/solicitudes/<%= f.id %>">Abrir</a></td>
+            </tr>
+        <% }) %>
+        </tbody>
+    </table>
+</div>

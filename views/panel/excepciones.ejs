@@ -1,0 +1,37 @@
+<%- include('../partials/cabecera') %>
+
+<section class="contenedor seccion">
+    <div class="titulo-panel">
+        <div>
+            <span class="etiqueta">Coordinación del SGC</span>
+            <h1>Bandeja de excepciones</h1>
+        </div>
+        <p class="contador"><%= filas.length %> por atender</p>
+    </div>
+    <p class="intro">Aquí llega solo lo que el sistema no pudo resolver solo: solicitudes que no se pudieron clasificar y las que vencieron sin respuesta.</p>
+
+    <% if (filas.length) { %>
+    <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Motivo</th><th>Folio</th><th>Recibida</th><th>Tema</th><th>Área</th><th>Descripción</th><th><span class="oculto">Acción</span></th></tr></thead>
+            <tbody>
+            <% filas.forEach((f) => { %>
+                <tr>
+                    <td data-titulo="Motivo"><span class="semaforo <%= f.motivo === 'Vencida' ? 'semaforo-rojo' : 'semaforo-amarillo' %>"><%= f.motivo %></span></td>
+                    <td data-titulo="Folio" class="celda-folio"><%= f.folio %></td>
+                    <td data-titulo="Recibida"><%= fecha(f.fecha) %></td>
+                    <td data-titulo="Tema"><%= f.tema %></td>
+                    <td data-titulo="Área"><%= f.area || '—' %><% if (f.motivo === 'Vencida') { %><br><span class="ayuda">Venció <%= dia(f.fecha_limite) %></span><% } %></td>
+                    <td data-titulo="Descripción" class="celda-descripcion"><%= f.resumen %><%= f.recortada ? '…' : '' %></td>
+                    <td><a class="boton boton-chico" href="/panel/solicitudes/<%= f.id %>"><%= f.motivo === 'Vencida' ? 'Revisar' : 'Turnar' %></a></td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+    </div>
+    <% } else { %>
+    <p class="vacio">No hay excepciones. El sistema turnó todo y nada está vencido.</p>
+    <% } %>
+</section>
+
+<%- include('../partials/pie') %>

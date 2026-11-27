@@ -1,0 +1,55 @@
+<%- include('../partials/cabecera') %>
+<%
+  const g = datos.general;
+  const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+  const num = (v) => (v === null || v === undefined ? '—' : v);
+%>
+<section class="contenedor seccion reporte">
+    <div class="no-imprimir acciones">
+        <a class="volver" href="/panel/indicadores?desde=<%= desde %>&hasta=<%= hasta %>">← Volver a indicadores</a>
+        <button type="button" class="boton boton-primario" id="imprimir">Imprimir o guardar como PDF</button>
+    </div>
+
+    <header class="reporte-encabezado">
+        <img src="/img/logo-tec-matehuala.png" alt="Logotipo del Instituto Tecnológico de Matehuala" width="459" height="435">
+        <div>
+            <h1>Reporte de quejas y sugerencias</h1>
+            <p>Instituto Tecnológico de Matehuala · Sistema de Gestión de la Calidad</p>
+            <p>Periodo: <strong><%= dia(desde) %> al <%= dia(hasta) %></strong> · Generado: <%= fecha(new Date()) %></p>
+        </div>
+    </header>
+
+    <h2>1. Resumen</h2>
+    <table class="tabla-reporte">
+        <tbody>
+            <tr><th>Solicitudes recibidas</th><td><%= g.total %> (<%= g.quejas %> quejas, <%= g.sugerencias %> sugerencias)</td></tr>
+            <tr><th>Atendidas</th><td><%= g.atendidas %> · en plazo: <%= g.en_plazo %> (<%= pct(g.en_plazo, g.atendidas) %> %)</td></tr>
+            <tr><th>Vencidas</th><td><%= g.vencidas %></td></tr>
+            <tr><th>Abiertas</th><td><%= g.abiertas %> (<%= g.sin_turnar %> sin turnar)</td></tr>
+            <tr><th>Tiempo promedio de respuesta</th><td><%= num(g.dias_respuesta) %> días</td></tr>
+            <tr><th>Satisfacción promedio</th><td><%= num(g.satisfaccion) %> de 5 (<%= g.calificadas %> calificaciones)</td></tr>
+            <tr><th>Casos delicados</th><td><%= g.urgentes %> (solo se reporta el número)</td></tr>
+        </tbody>
+    </table>
+
+    <h2>2. Por tema</h2>
+    <table class="tabla-reporte">
+        <thead><tr><th>Tema</th><th>Total</th><th>Quejas</th></tr></thead>
+        <tbody><% datos.porTema.forEach((t) => { %><tr><td><%= t.nombre %></td><td><%= t.total %></td><td><%= t.quejas %></td></tr><% }) %></tbody>
+    </table>
+
+    <h2>3. Por área</h2>
+    <table class="tabla-reporte">
+        <thead><tr><th>Área</th><th>Recibidas</th><th>Atendidas</th><th>Vencidas</th><th>Días prom.</th><th>Satisf.</th></tr></thead>
+        <tbody><% datos.porArea.forEach((a) => { %><tr><td><%= a.nombre %></td><td><%= a.total %></td><td><%= a.atendidas %></td><td><%= a.vencidas %></td><td><%= num(a.dias_respuesta) %></td><td><%= num(a.satisfaccion) %></td></tr><% }) %></tbody>
+    </table>
+
+    <h2>4. Detalle de solicitudes (sin datos personales)</h2>
+    <table class="tabla-reporte tabla-detalle">
+        <thead><tr><th>Folio</th><th>Fecha</th><th>Tipo</th><th>Tema</th><th>Área</th><th>Estado</th><th>Límite</th><th>Calif.</th></tr></thead>
+        <tbody><% lista.forEach((s) => { %><tr><td><%= s.folio %></td><td><%= fecha(s.fecha) %></td><td><%= s.tipo %></td><td><%= s.tema %></td><td><%= s.area || 'Sin turnar' %></td><td><%= s.estado %></td><td><%= dia(s.fecha_limite) %></td><td><%= s.calificacion || '—' %></td></tr><% }) %></tbody>
+    </table>
+</section>
+<script src="/js/imprimir.js"></script>
+
+<%- include('../partials/pie') %>

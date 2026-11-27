@@ -1,0 +1,106 @@
+<%- include('../partials/cabecera') %>
+<%
+  const color = semaforo(s.fecha_limite, s.estado, hoy, diasRecordatorio);
+  const textoColor = { verde: 'A tiempo', amarillo: 'Vence pronto', rojo: 'Vencida', ninguno: '' }[color];
+  const clase = { 'Sin turnar': 'pendiente', 'Turnada': 'pendiente', 'En proceso': 'proceso', 'Atendida': 'atendida' }[s.estado];
+%>
+<section class="contenedor seccion">
+    <a class="volver" href="/panel/solicitudes">← Volver a solicitudes</a>
+
+    <div class="titulo-panel">
+        <div>
+            <span class="etiqueta"><%= s.tipo %> · <%= s.tema %><%= s.urgente ? ' · URGENTE' : '' %></span>
+            <h1>Solicitud <%= s.folio %></h1>
+        </div>
+        <div class="estado-cabecera">
+            <% if (color !== 'ninguno') { %><span class="semaforo semaforo-<%= color %>"><%= textoColor %> · <%= dia(s.fecha_limite) %></span><% } %>
+            <span class="estado estado-grande estado-<%= clase %>"><%= s.estado %></span>
+        </div>
+    </div>
+
+    <% if (s.urgente) { %>
+    <p class="alerta alerta-error">Caso delicado: no aparece en listas generales ni en la consulta pública detallada. Atiéndelo con confidencialidad.</p>
+    <% } %>
+
+    <div class="detalle-rejilla">
+        <article class="bloque">
+            <h2>Información</h2>
+            <dl class="datos-resumen datos-detalle">
+                <div><dt>Registrada</dt><dd><%= fecha(s.fecha) %></dd></div>
+                <div><dt>Canal</dt><dd><%= s.canal %></dd></div>
+                <div><dt>Área</dt><dd><%= s.area || 'Sin turnar' %></dd></div>
+                <div><dt>Clasificación</dt><dd><%= s.clasificacion %></dd></div>
+                <div><dt>Fecha límite</dt><dd><%= dia(s.fecha_limite) %></dd></div>
+                <div><dt>Contacto</dt><dd><%= s.anonima ? 'Anónima' : [s.nombre, s.correo].filter(Boolean).join(' · ') %></dd></div>
+                <% if (s.calificacion) { %><div><dt>Calificación</dt><dd><%= s.calificacion %> de 5</dd></div><% } %>
+                <% if (s.respondio) { %><div><dt>Respondió</dt><dd><%= s.respondio %></dd></div><% } %>
+            </dl>
+
+            <h3>Descripción</h3>
+            <p class="texto-largo"><%= s.descripcion %></p>
+
+            <% if (s.foto) { %>
+            <h3>Foto</h3>
+            <a class="boton boton-claro" href="/panel/solicitudes/<%= s.id %>/foto" target="_blank" rel="noopener">Ver foto</a>
+            <% } %>
+
+            <h3>Historial</h3>
+            <ol class="historial">
+                <% historial.forEach((h) => { %>
+                <li>
+                    <span class="historial-fecha"><%= fecha(h.fecha) %></span>
+                    <strong><%= h.accion %></strong> — <%= h.detalle %>
+                    <span class="historial-rol">(<%= h.usuario || h.rol %>)</span>
+                </li>
+                <% }) %>
+            </ol>
+        </article>
+
+        <div class="columna-acciones">
+            <% if (s.estado !== 'Sin turnar') { %>
+            <article class="bloque">
+                <h2>Responder</h2>
+                <% if (Object.keys(errores).length) { %><p class="alerta alerta-error" role="alert">Revisa los campos marcados.</p><% } %>
+                <form method="POST" action="/panel/solicitudes/<%= s.id %>/responder">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="campo <%= errores.estado ? 'campo-error' : '' %>">
+                        <label for="estado">Estado</label>
+                        <select id="estado" name="estado">
+                            <% ['En proceso', 'Atendida'].forEach((e) => { %><option <%= formulario.estado === e ? 'selected' : '' %>><%= e %></option><% }) %>
+                        </select>
+                        <% if (errores.estado) { %><p class="mensaje-error"><%= errores.estado %></p><% } %>
+                    </div>
+                    <div class="campo <%= errores.respuesta ? 'campo-error' : '' %>">
+                        <label for="respuesta">Respuesta para el usuario</label>
+                        <textarea id="respuesta" name="respuesta" rows="6" maxlength="<%= LIMITES.respuestaMax %>"
+                                  placeholder="Será visible en la consulta por folio."><%= formulario.respuesta %></textarea>
+                        <p class="ayuda">Obligatoria para «Atendida». Se publica con el nombre del área, no con el de la persona.</p>
+                        <% if (errores.respuesta) { %><p class="mensaje-error"><%= errores.respuesta %></p><% } %>
+                    </div>
+                    <button type="submit" class="boton boton-primario boton-ancho">Guardar</button>
+                </form>
+            </article>
+            <% } %>
+
+            <% if (usuario.rol === 'coordinacion' && s.estado !== 'Atendida') { %>
+            <article class="bloque bloque-turnar">
+                <h2><%= s.estado === 'Sin turnar' ? 'Turnar a un área' : 'Reasignar' %></h2>
+                <form method="POST" action="/panel/solicitudes/<%= s.id %>/reasignar">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="campo">
+                        <label for="areaId">Área responsable</label>
+                        <select id="areaId" name="areaId" required>
+                            <option value="">Elige el área…</option>
+                            <% areas.forEach((a) => { %><option value="<%= a.id %>" <%= a.id === s.area_id ? 'selected' : '' %>><%= a.nombre %> (<%= a.plazo_dias %> días)</option><% }) %>
+                        </select>
+                        <p class="ayuda">Se calcula una nueva fecha límite y se avisa al área.</p>
+                    </div>
+                    <button type="submit" class="boton boton-secundario boton-ancho">Turnar</button>
+                </form>
+            </article>
+            <% } %>
+        </div>
+    </div>
+</section>
+
+<%- include('../partials/pie') %>

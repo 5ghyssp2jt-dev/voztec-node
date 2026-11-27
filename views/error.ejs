@@ -1,0 +1,14 @@
+<%- include('partials/cabecera') %>
+
+<section class="contenedor seccion seccion-estrecha">
+    <div class="panel-confirmacion panel-error">
+        <span class="sello-error" aria-hidden="true"><%= codigo %></span>
+        <h1><%= titulo %></h1>
+        <p><%= mensaje %></p>
+        <div class="acciones acciones-centro">
+            <a href="<%= usuario ? '/panel' : '/' %>" class="boton boton-primario">Ir al inicio</a>
+        </div>
+    </div>
+</section>
+
+<%- include('partials/pie') %>

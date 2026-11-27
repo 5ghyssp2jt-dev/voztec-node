@@ -1,0 +1,36 @@
+<%- include('../partials/cabecera') %>
+
+<section class="contenedor seccion">
+    <div class="titulo-panel">
+        <div>
+            <span class="etiqueta">Coordinación del SGC</span>
+            <h1>Avisos por correo</h1>
+        </div>
+    </div>
+    <p class="intro">
+        <% if (smtp) { %>
+        El correo está configurado: los avisos se envían automáticamente.
+        <% } else { %>
+        <strong>Modo simulado:</strong> no hay servidor de correo configurado en el archivo .env, así que los avisos se guardan aquí en lugar de enviarse. Sirven para comprobar que el sistema avisa, recuerda y escala a tiempo.
+        <% } %>
+    </p>
+
+    <% if (avisos.length) { %>
+    <div class="lista-avisos">
+        <% avisos.forEach((a) => { %>
+        <details class="aviso-correo aviso-<%= a.tipo %>">
+            <summary>
+                <span class="aviso-tipo"><%= a.tipo %></span>
+                <span class="aviso-asunto"><%= a.asunto %></span>
+                <span class="aviso-meta"><%= a.destinatario %> · <%= fecha(a.fecha) %> · <%= a.estado %></span>
+            </summary>
+            <pre class="aviso-cuerpo"><%= a.cuerpo %></pre>
+        </details>
+        <% }) %>
+    </div>
+    <% } else { %>
+    <p class="vacio">Todavía no hay avisos.</p>
+    <% } %>
+</section>
+
+<%- include('../partials/pie') %>

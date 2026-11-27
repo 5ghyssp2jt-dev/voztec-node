@@ -1,0 +1,79 @@
+<%- include('partials/cabecera') %>
+
+<section class="contenedor seccion seccion-estrecha">
+    <div class="panel-formulario">
+        <div class="panel-encabezado">
+            <span class="etiqueta">Seguimiento</span>
+            <h1>Consultar el estado de una solicitud</h1>
+            <p>Escribe el folio que recibiste al registrarla.</p>
+        </div>
+        <form class="form-busqueda" method="GET" action="/seguimiento">
+            <label for="folio">Folio</label>
+            <div class="grupo-busqueda">
+                <input id="folio" name="folio" value="<%= folio %>" placeholder="VT-2026-00001" maxlength="13" autocomplete="off" required>
+                <button type="submit" class="boton boton-primario">Consultar</button>
+            </div>
+        </form>
+        <% if (error) { %><p class="alerta alerta-error" role="alert"><%= error %></p><% } %>
+    </div>
+
+    <% if (solicitud) {
+        const pasos = ['Recibida', 'Turnada', 'En proceso', 'Atendida'];
+        const indice = { 'Sin turnar': 0, 'Turnada': 1, 'En proceso': 2, 'Atendida': 3 }[solicitud.estado];
+        const clase = { 'Sin turnar': 'pendiente', 'Turnada': 'pendiente', 'En proceso': 'proceso', 'Atendida': 'atendida' }[solicitud.estado];
+    %>
+    <article class="resultado">
+        <header class="resultado-encabezado">
+            <div><span class="folio-chico">Folio</span><h2><%= solicitud.folio %></h2></div>
+            <span class="estado estado-<%= clase %>"><%= solicitud.estado === 'Sin turnar' ? 'Recibida' : solicitud.estado %></span>
+        </header>
+
+        <ol class="linea-estado" aria-label="Avance de la solicitud">
+            <% pasos.forEach((p, i) => { %><li class="<%= i <= indice ? 'hecho' : '' %>"><%= p %></li><% }) %>
+        </ol>
+
+        <dl class="datos-resumen">
+            <div><dt>Tipo</dt><dd><%= solicitud.tipo %></dd></div>
+            <div><dt>Tema</dt><dd><%= solicitud.tema %></dd></div>
+            <div><dt>Área</dt><dd><%= solicitud.area %></dd></div>
+            <div><dt>Registrada</dt><dd><%= fecha(solicitud.fecha) %></dd></div>
+            <div><dt>Respuesta a más tardar</dt><dd><%= dia(solicitud.fecha_limite) %></dd></div>
+            <div><dt>Fecha de respuesta</dt><dd><%= fecha(solicitud.fecha_respuesta) %></dd></div>
+        </dl>
+
+        <div class="respuesta <%= solicitud.respuesta && solicitud.estado === 'Atendida' ? '' : 'respuesta-vacia' %>">
+            <h3>Respuesta</h3>
+            <% if (solicitud.respuesta && solicitud.estado === 'Atendida') { %>
+            <p><%= solicitud.respuesta %></p>
+            <% } else { %>
+            <p>Aún sin respuesta. El área tiene hasta el <%= dia(solicitud.fecha_limite) %> para contestar; si no lo hace, se avisa a la Coordinación del SGC.</p>
+            <% } %>
+        </div>
+
+        <% if (solicitud.estado === 'Atendida') { %>
+        <div class="calificacion">
+            <% if (solicitud.calificacion) { %>
+            <p><strong>Tu calificación:</strong> <span class="estrellas"><%= '★'.repeat(solicitud.calificacion) %><%= '☆'.repeat(5 - solicitud.calificacion) %></span> (<%= solicitud.calificacion %> de 5). ¡Gracias!</p>
+            <% } else { %>
+            <form method="POST" action="/seguimiento/calificar">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="folio" value="<%= solicitud.folio %>">
+                <fieldset>
+                    <legend>¿Qué tan satisfecho quedaste con la atención?</legend>
+                    <div class="escala">
+                        <% for (let v = 1; v <= 5; v++) { %>
+                        <label><input type="radio" name="calificacion" value="<%= v %>" required><span><%= v %></span></label>
+                        <% } %>
+                    </div>
+                    <p class="ayuda">1 = nada satisfecho · 5 = muy satisfecho. Solo se puede calificar una vez.</p>
+                </fieldset>
+                <button type="submit" class="boton boton-secundario">Enviar calificación</button>
+            </form>
+            <% } %>
+        </div>
+        <% } %>
+    </article>
+    <% } %>
+</section>
+
+<%- include('partials/pie') %>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= titulo %> | VozTec · Instituto Tecnológico de Matehuala</title>
+    <link rel="icon" href="/img/logo-tec-matehuala.png">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="<%= usuario ? 'modo-panel' : '' %>">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="encabezado">
+        <div class="encabezado-interior">
+            <a class="identidad" href="<%= usuario ? '/panel' : '/' %>">
+                <span class="logo-marco">
+                    <img src="/img/logo-tec-matehuala.png" alt="Logotipo del Instituto Tecnológico de Matehuala" width="459" height="435">
+                </span>
+                <span class="identidad-texto">
+                    <span class="marca">Voz<strong>Tec</strong></span>
+                    <span class="institucion">Instituto Tecnológico de Matehuala</span>
+                </span>
+            </a>
+
+            <nav class="menu" aria-label="Menú principal">
+            <% if (usuario) { %>
+                <% if (usuario.rol !== 'direccion') { %>
+                <a href="/panel" class="<%= ruta === '/panel' ? 'activo' : '' %>">Inicio</a>
+                <a href="/panel/solicitudes" class="<%= ruta.startsWith('/panel/solicitudes') ? 'activo' : '' %>">Solicitudes</a>
+                <% } %>
+                <% if (usuario.rol === 'coordinacion') { %>
+                <a href="/panel/excepciones" class="<%= ruta === '/panel/excepciones' ? 'activo' : '' %>">Excepciones</a>
+                <a href="/panel/avisos" class="<%= ruta === '/panel/avisos' ? 'activo' : '' %>">Avisos</a>
+                <a href="/panel/configuracion" class="<%= ruta === '/panel/configuracion' ? 'activo' : '' %>">Configuración</a>
+                <% } %>
+                <% if (usuario.rol !== 'area') { %>
+                <a href="/panel/indicadores" class="<%= ruta === '/panel/indicadores' || ruta === '/panel/reporte' ? 'activo' : '' %>">Indicadores</a>
+                <% } %>
+                <span class="usuario-sesion"><%= usuario.nombre %><small><%= usuario.rol === 'area' ? usuario.area : ROLES[usuario.rol] %></small></span>
+                <form method="POST" action="/panel/logout" class="form-salir">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="boton-salir">Salir</button>
+                </form>
+            <% } else { %>
+                <a href="/">Inicio</a>
+                <a href="/seguimiento">Consultar folio</a>
+            <% } %>
+            </nav>
+        </div>
+    </header>
+
+    <% if (aviso) { %>
+    <div class="contenedor avisos">
+        <p class="alerta alerta-<%= aviso.tipo %>" role="status"><%= aviso.texto %></p>
+    </div>
+    <% } %>
+
+    <main id="contenido">

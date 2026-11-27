@@ -1,0 +1,86 @@
+<%- include('partials/cabecera') %>
+<% const esQueja = tipo === 'Queja'; %>
+
+<section class="contenedor seccion seccion-estrecha">
+    <a class="volver" href="/">← Volver al inicio</a>
+
+    <div class="panel-formulario <%= esQueja ? 'panel-queja' : '' %>">
+        <div class="panel-encabezado">
+            <span class="etiqueta"><%= tipo %><%= canal === 'QR' ? ' · desde QR' : '' %></span>
+            <h1><%= titulo %></h1>
+            <p><%= esQueja
+                ? 'Cuéntanos qué pasó, dónde y desde cuándo. Llegará directo al área responsable.'
+                : 'Comparte tu propuesta para mejorar los servicios y procesos del Instituto.' %></p>
+        </div>
+
+        <% if (Object.keys(errores).length) { %>
+        <p class="alerta alerta-error" role="alert">Revisa los campos marcados para poder enviar tu <%= tipo.toLowerCase() %>.</p>
+        <% } %>
+
+        <form method="POST" action="/registro/<%= tipo %>" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="canal" value="<%= canal %>">
+
+            <div class="campo <%= errores.temaId ? 'campo-error' : '' %>">
+                <label for="temaId">Tema <span class="obligatorio">*</span></label>
+                <select id="temaId" name="temaId" required>
+                    <option value="">Elige el tema…</option>
+                    <% temas.forEach((t) => { %>
+                    <option value="<%= t.id %>" <%= datos.temaId === t.id ? 'selected' : '' %>><%= t.nombre %></option>
+                    <% }) %>
+                </select>
+                <p class="ayuda">Si ninguno aplica, elige «Otro»: el sistema lo clasifica por lo que escribas.</p>
+                <% if (errores.temaId) { %><p class="mensaje-error"><%= errores.temaId %></p><% } %>
+            </div>
+
+            <div class="campo <%= errores.descripcion ? 'campo-error' : '' %>">
+                <label for="descripcion">Descripción <span class="obligatorio">*</span></label>
+                <textarea id="descripcion" name="descripcion" rows="6" required
+                          minlength="<%= LIMITES.descripcionMin %>" maxlength="<%= LIMITES.descripcionMax %>"
+                          placeholder="<%= esQueja ? 'Ejemplo: El baño de mujeres del edificio B no tiene agua desde el lunes.' : 'Ejemplo: Propongo ampliar el horario de la biblioteca en semana de exámenes.' %>"><%= datos.descripcion %></textarea>
+                <p class="ayuda">Entre <%= LIMITES.descripcionMin %> y <%= LIMITES.descripcionMax %> caracteres.</p>
+                <% if (errores.descripcion) { %><p class="mensaje-error"><%= errores.descripcion %></p><% } %>
+            </div>
+
+            <div class="campo <%= errores.foto ? 'campo-error' : '' %>">
+                <label for="foto">Foto <span class="opcional">(opcional)</span></label>
+                <input type="file" id="foto" name="foto" accept="image/png,image/jpeg">
+                <p class="ayuda">Imagen PNG o JPG de hasta 5 MB. Solo la verá el personal que atiende.</p>
+                <% if (errores.foto) { %><p class="mensaje-error"><%= errores.foto %></p><% } %>
+            </div>
+
+            <fieldset class="grupo-anonimato">
+                <legend>¿Cómo quieres enviarla?</legend>
+                <label class="opcion">
+                    <input type="radio" name="anonima" value="si" <%= datos.anonima ? 'checked' : '' %>>
+                    <span><strong>Anónima.</strong> No guardamos tu nombre, correo ni datos de tu dispositivo.</span>
+                </label>
+                <label class="opcion">
+                    <input type="radio" name="anonima" value="no" <%= !datos.anonima ? 'checked' : '' %>>
+                    <span><strong>Con mis datos.</strong> Te avisamos por correo cuando haya respuesta.</span>
+                </label>
+
+                <div class="fila-campos">
+                    <div class="campo <%= errores.nombre ? 'campo-error' : '' %>">
+                        <label for="nombre">Nombre <span class="opcional">(si no es anónima)</span></label>
+                        <input id="nombre" name="nombre" maxlength="<%= LIMITES.nombre %>" value="<%= datos.nombre %>" autocomplete="name">
+                        <% if (errores.nombre) { %><p class="mensaje-error"><%= errores.nombre %></p><% } %>
+                    </div>
+                    <div class="campo <%= errores.correo ? 'campo-error' : '' %>">
+                        <label for="correo">Correo <span class="opcional">(si no es anónima)</span></label>
+                        <input id="correo" name="correo" type="email" maxlength="<%= LIMITES.correo %>" value="<%= datos.correo %>" autocomplete="email">
+                        <% if (errores.correo) { %><p class="mensaje-error"><%= errores.correo %></p><% } %>
+                    </div>
+                </div>
+                <p class="ayuda">Si eliges «Anónima», lo que escribas en nombre y correo no se guarda.</p>
+            </fieldset>
+
+            <div class="acciones">
+                <button type="submit" class="boton boton-primario"><%= esQueja ? 'Enviar queja' : 'Enviar sugerencia' %></button>
+                <a href="/" class="boton boton-claro">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<%- include('partials/pie') %>

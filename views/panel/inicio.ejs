@@ -1,0 +1,46 @@
+<%- include('../partials/cabecera') %>
+
+<section class="contenedor seccion">
+    <div class="titulo-panel">
+        <div>
+            <span class="etiqueta"><%= usuario.rol === 'area' ? usuario.area : ROLES[usuario.rol] %></span>
+            <h1>Hola, <%= usuario.nombre %></h1>
+        </div>
+        <a href="/panel/solicitudes" class="boton boton-primario">Ver todas las solicitudes</a>
+    </div>
+
+    <div class="indicadores">
+        <a class="indicador indicador-rojo" href="/panel/solicitudes?vencidas=1">
+            <span class="indicador-numero"><%= resumen.rojo %></span>
+            <span class="indicador-texto">Vencidas</span>
+        </a>
+        <a class="indicador indicador-amarillo" href="/panel/solicitudes">
+            <span class="indicador-numero"><%= resumen.amarillo %></span>
+            <span class="indicador-texto">Vencen pronto</span>
+        </a>
+        <a class="indicador indicador-verde" href="/panel/solicitudes">
+            <span class="indicador-numero"><%= resumen.verde %></span>
+            <span class="indicador-texto">A tiempo</span>
+        </a>
+        <% if (usuario.rol === 'coordinacion') { %>
+        <a class="indicador indicador-excepcion" href="/panel/excepciones">
+            <span class="indicador-numero"><%= excepciones %></span>
+            <span class="indicador-texto">En bandeja de excepciones</span>
+        </a>
+        <% } %>
+    </div>
+
+    <div class="bloque">
+        <div class="bloque-encabezado">
+            <h2>Solicitudes abiertas, por fecha límite</h2>
+            <a href="/panel/solicitudes">Ver todas →</a>
+        </div>
+        <% if (abiertas.length) { %>
+            <%- include('_tabla', { filas: abiertas, mostrarArea: usuario.rol === 'coordinacion' }) %>
+        <% } else { %>
+            <p class="vacio">No hay solicitudes abiertas. ¡Todo al día!</p>
+        <% } %>
+    </div>
+</section>
+
+<%- include('../partials/pie') %>
